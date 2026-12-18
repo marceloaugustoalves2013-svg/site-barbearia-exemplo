@@ -106,6 +106,11 @@ input:focus,textarea:focus{outline:2px solid var(--brass);border-color:transpare
 .summary .btn{width:100%;margin-top:18px;padding:16px}
 .summary small{display:block;color:#6b6450;margin-top:12px;font-size:13px;text-align:center}
 .error{color:#ffb59d;font-weight:700;font-size:14px;margin-top:12px;min-height:20px}
+.summary .error{color:#a52a12;text-align:center}
+.success-box{background:#e7f6ec;border:2px solid #1d7a3d;border-radius:14px;padding:18px;margin-top:16px;color:#12351f}
+.success-box h4{font-size:19px;margin-bottom:8px}.success-box p{font-size:15px;margin:4px 0}
+.success-box .btn{margin-top:12px}.success-box a.admin-link{display:block;text-align:center;margin-top:12px;font-weight:700;color:#145c2e}
+#confirmBtn:disabled{opacity:.75;cursor:default}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 .split img{border-radius:20px;width:100%;aspect-ratio:4/3;object-fit:cover}
 .split h2{font-family:Anton;font-weight:400;font-size:clamp(36px,5vw,56px);line-height:1;text-transform:uppercase}
@@ -267,7 +272,7 @@ footer{padding-bottom:130px}
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>Agende em <em>menos de um minuto</em></h2>
-      <p>Monte o agendamento aqui e confirme pelo WhatsApp. A mensagem já vai preenchida com tudo.</p>
+      <p>Monte o agendamento e confirme aqui: o horário fica registrado na hora e o WhatsApp abre com a mensagem pronta para a barbearia validar.</p>
     </div>
     <div class="booking">
       <div class="book-form">
@@ -292,8 +297,16 @@ footer{padding-bottom:130px}
         <div class="sum-row"><span>Horário</span><b id="sumTime">—</b></div>
         <div class="sum-row"><span>Tempo de cadeira</span><b id="sumDuration">—</b></div>
         <div class="sum-total"><span>Total no local</span><b id="sumPrice">R$ 0</b></div>
-        <button class="btn btn-wa" id="confirmBtn">Confirmar pelo WhatsApp</button>
-        <small>Sem pagamento antecipado. Pagamento no local, no Pix ou cartão.</small>
+        <button class="btn btn-wa" id="confirmBtn" type="button">Confirmar agendamento</button>
+        <div class="error" id="confirmError" aria-live="polite"></div>
+        <div class="success-box" id="successBox" hidden aria-live="polite">
+          <h4>✓ Agendamento registrado!</h4>
+          <p id="successDetails"></p>
+          <p>Seu horário ficou reservado neste aparelho e já aparece na área do dono como <b>pendente</b>. Envie a mensagem no WhatsApp para a barbearia confirmar sua cadeira.</p>
+          <a class="btn btn-wa" id="successWhats" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+          <a class="admin-link" href="#admin" id="successAdmin">Ver na área do dono (demonstração)</a>
+        </div>
+        <small>Ao confirmar, o horário é registrado e o WhatsApp abre com a mensagem pronta. Sem pagamento antecipado.</small>
       </aside>
     </div>
   </div>
@@ -442,8 +455,8 @@ function makePills(container, items, getLabel, onPick, isSelected){
   });
 }
 function renderServices(){ makePills($("#servicePills"), SERVICES, s=>`${s.nome} · ${money(s.preco)}`, s=>selectService(s.nome), s=>state.service&&state.service.nome===s.nome); }
-function renderBarbers(){ makePills($("#barberPills"), BARBERS, b=>b, b=>{state.barber=b;renderBarbers();renderSummary();}, b=>state.barber===b); }
-function selectService(nome){ state.service=SERVICES.find(s=>s.nome===nome)||null; renderServices(); renderSummary(); }
+function renderBarbers(){ makePills($("#barberPills"), BARBERS, b=>b, b=>{state.barber=b;resetConfirm();renderBarbers();renderTimes();renderSummary();}, b=>state.barber===b); }
+function selectService(nome){ state.service=SERVICES.find(s=>s.nome===nome)||null; resetConfirm(); renderServices(); renderSummary(); }
 
 const days=[];
 (function(){
@@ -458,7 +471,7 @@ function renderDays(){
     b.className="day"+(state.day&&state.day.getTime()===d.getTime()?" selected":"");
     const wd=d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");
     b.innerHTML=`<small>${wd}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")}</small>`;
-    b.onclick=()=>{state.day=d;state.time=null;renderDays();renderTimes();renderSummary();};
+    b.onclick=()=>{state.day=d;state.time=null;resetConfirm();renderDays();renderTimes();renderSummary();};
     c.appendChild(b);
   });
 }
@@ -474,8 +487,8 @@ function renderTimes(){
     const b=document.createElement("button"); b.type="button"; b.className="pill"+(state.time===t?" selected":""); b.textContent=t;
     const [h,m]=t.split(":").map(Number);
     const past=isToday&&(h<now.getHours()||(h===now.getHours()&&m<=now.getMinutes()));
-    if(past||isTaken(state.day,t)||isBlocked(state.day,t)||isBooked(state.day,t)){ b.disabled=true; b.title="Horário ocupado"; }
-    b.onclick=()=>{state.time=t;renderTimes();renderSummary();};
+    if(past||isSlotUnavailable(state.day,t)){ b.disabled=true; b.title="Horário ocupado"; }
+    b.onclick=()=>{state.time=t;resetConfirm();renderTimes();renderSummary();};
     c.appendChild(b);
   });
 }
@@ -487,32 +500,67 @@ function renderSummary(){
   $("#sumDuration").textContent=state.service?state.service.duracao+" min":"—";
   $("#sumPrice").textContent=state.service?money(state.service.preco):"R$ 0";
 }
-document.querySelectorAll("[data-barber]").forEach(b=>b.onclick=()=>{state.barber=b.dataset.barber;renderBarbers();renderSummary();document.querySelector("#agendar").scrollIntoView({behavior:"smooth"});});
+document.querySelectorAll("[data-barber]").forEach(b=>b.onclick=()=>{state.barber=b.dataset.barber;resetConfirm();renderBarbers();renderTimes();renderSummary();document.querySelector("#agendar").scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll("[data-service]").forEach(b=>b.onclick=()=>{selectService(b.dataset.service);document.querySelector("#agendar").scrollIntoView({behavior:"smooth"});});
 
+function resetConfirm(){
+  const btn=$("#confirmBtn"); if(!btn) return;
+  btn.disabled=false; btn.textContent="Confirmar agendamento";
+  const box=$("#successBox"); if(box) box.hidden=true;
+  const ce=$("#confirmError"); if(ce) ce.textContent="";
+}
+["nome","telefone","obs"].forEach(id=>$("#"+id).addEventListener("input",resetConfirm));
+function showConfirmError(msg,focusEl,scrollEl){
+  $("#error").textContent=msg;
+  $("#confirmError").textContent=msg;
+  if(scrollEl) scrollEl.scrollIntoView({behavior:"smooth",block:"center"});
+  if(focusEl) setTimeout(()=>focusEl.focus(),350);
+}
 $("#confirmBtn").onclick=()=>{
-  const nome=$("#nome").value.trim(), tel=$("#telefone").value.trim(), obs=$("#obs").value.trim();
-  const err=$("#error");
-  if(!state.service){err.textContent="Escolha o serviço para continuar.";return;}
-  if(!state.day||!state.time){err.textContent="Escolha o dia e o horário para continuar.";return;}
-  if(nome.length<2){err.textContent="Informe seu nome para a barbearia te identificar.";$("#nome").focus();return;}
-  if(tel.replace(/\D/g,"").length<10){err.textContent="Informe um WhatsApp válido com DDD.";$("#telefone").focus();return;}
-  err.textContent="";
+  const nome=$("#nome").value.trim();
+  let telDigits=$("#telefone").value.replace(/\D/g,"");
+  if(telDigits.length>=12&&telDigits.startsWith("55")) telDigits=telDigits.slice(2);
+  const tel=$("#telefone").value.trim(), obs=$("#obs").value.trim();
+  if(!state.service){showConfirmError("Escolha o serviço para continuar.",null,$("#servicePills"));return;}
+  if(!state.day){showConfirmError("Escolha o dia para continuar.",null,$("#dayGrid"));return;}
+  if(!state.time){showConfirmError("Escolha o horário para continuar.",null,$("#timePills"));return;}
+  if(nome.length<2){showConfirmError("Informe seu nome para a barbearia te identificar.",$("#nome"),$("#nome"));return;}
+  if(telDigits.length<10||telDigits.length>11){showConfirmError("Informe um WhatsApp válido com DDD (10 ou 11 dígitos).",$("#telefone"),$("#telefone"));return;}
+  const livres=availableBarbers(state.day,state.time);
+  const assignedBarber=state.barber==="Primeiro horário livre"?livres[0]:state.barber;
+  if(!assignedBarber||(state.barber!=="Primeiro horário livre"&&!livres.includes(state.barber))){
+    renderTimes();
+    showConfirmError("Esse horário acabou de ser ocupado. Escolha outro horário.",null,$("#timePills"));
+    state.time=null; renderSummary(); return;
+  }
+  $("#error").textContent=""; $("#confirmError").textContent="";
+  const appt=saveAppointment({nome,telefone:tel,obs},assignedBarber);
+  const codigo=String(appt.id).slice(-6).toUpperCase();
   const linhas=[
-    `Olá, ${CONFIG.nome}! Quero agendar um horário.`,
+    `Olá, ${CONFIG.nome}! Acabei de agendar pelo site.`,
     ``,
     `Serviço: ${state.service.nome} (${money(state.service.preco)})`,
-    `Barbeiro: ${state.barber}`,
+    `Barbeiro: ${assignedBarber}`,
     `Dia: ${fmtDay(state.day)}`,
     `Horário: ${state.time}`,
     `Nome: ${nome}`,
-    `Meu WhatsApp: ${tel}`
+    `Meu WhatsApp: ${tel}`,
+    `Código do agendamento: ${codigo}`
   ];
   if(obs) linhas.push(`Observação: ${obs}`);
   linhas.push(``, `Pode confirmar minha cadeira?`);
-  saveAppointment({nome,telefone:tel,obs});
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(linhas.join("\n"))}`,"_blank");
+  const waUrl=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(linhas.join("\n"))}`;
+  $("#successDetails").textContent=`${state.service.nome} com ${assignedBarber} · ${fmtDay(state.day)} às ${state.time} · código ${codigo}`;
+  $("#successWhats").href=waUrl;
+  $("#successBox").hidden=false;
+  const btn=$("#confirmBtn"); btn.disabled=true; btn.textContent="✓ Agendamento registrado";
+  renderTimes(); renderSummary();
+  $("#successBox").scrollIntoView({behavior:"smooth",block:"center"});
+  const opened=window.open(waUrl,"_blank");
+  if(!opened) $("#confirmError").textContent="Agendamento registrado. Toque em “Enviar confirmação no WhatsApp” para concluir.";
 };
+$("#successAdmin").addEventListener("click",()=>setTimeout(()=>toggleAdmin(true),50));
+
 
 (function status(){
   const now=new Date(), el=$("#status"), txt=el.querySelector("span");
@@ -547,13 +595,26 @@ function seedAppts(){
 let appts=loadJSON("navalha_appts",null);
 if(!appts){appts=seedAppts();localStorage.setItem("navalha_appts",JSON.stringify(appts));}
 let blocks=loadJSON("navalha_blocks",[]);
-const persist=()=>{localStorage.setItem("navalha_appts",JSON.stringify(appts));localStorage.setItem("navalha_blocks",JSON.stringify(blocks));};
-function isBlocked(day,time){return blocks.some(b=>b.date===dateKey(day)&&b.time===time&&(state.barber==="Primeiro horário livre"||b.barber===state.barber));}
-function isBooked(day,time){return appts.some(a=>a.date===dateKey(day)&&a.time===time&&a.status!=="cancelado"&&(state.barber==="Primeiro horário livre"?false:a.barber===state.barber));}
-function saveAppointment(dados){
-  appts.push({id:"a"+Date.now(),date:dateKey(state.day),time:state.time,nome:dados.nome,telefone:dados.telefone,servico:state.service.nome,barbeiro:state.barber,preco:state.service.preco,status:"pendente",obs:dados.obs||""});
-  persist(); renderAdmin();
+const persist=()=>{try{localStorage.setItem("navalha_appts",JSON.stringify(appts));localStorage.setItem("navalha_blocks",JSON.stringify(blocks));}catch(e){}};
+const REAL_BARBERS=["Rafa","Diego","Caio"];
+function barberBusy(barber,day,time){
+  if(blocks.some(b=>b.date===dateKey(day)&&b.time===time&&b.barber===barber)) return true;
+  return appts.some(a=>a.date===dateKey(day)&&a.time===time&&a.status!=="cancelado"&&(a.barbeiro===barber||a.barbeiro==="Primeiro horário livre"));
 }
+function availableBarbers(day,time){return REAL_BARBERS.filter(b=>!barberBusy(b,day,time));}
+function isSlotUnavailable(day,time){
+  if(state.barber==="Primeiro horário livre") return availableBarbers(day,time).length===0;
+  return barberBusy(state.barber,day,time);
+}
+function saveAppointment(dados,assignedBarber){
+  const appt={id:"a"+Date.now(),date:dateKey(state.day),time:state.time,nome:dados.nome,telefone:dados.telefone,servico:state.service.nome,barbeiro:assignedBarber||state.barber,preco:state.service.preco,status:"pendente",obs:dados.obs||""};
+  appts.push(appt);
+  persist();
+  $("#filterDay").value="all"; $("#filterBarber").value="all"; $("#filterStatus").value="all";
+  renderAdmin();
+  return appt;
+}
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const statusLabel={pendente:"Pendente",confirmado:"Confirmado",concluido:"Concluído",cancelado:"Cancelado"};
 function renderAdmin(){
   const today=dateKey(new Date());
@@ -574,8 +635,8 @@ function renderAdmin(){
     const d=new Date(a.date+"T12:00");
     const el=document.createElement("article"); el.className="appt";
     el.innerHTML=`<div class="appt-time"><b>${a.time}</b><span>${d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"})}</span></div>
-      <div><h4>${a.nome}<span class="badge ${a.status}">${statusLabel[a.status]}</span></h4>
-      <p>${a.servico} · ${money(a.preco)} · com ${a.barbeiro}</p><p>WhatsApp ${a.telefone}${a.obs?" · "+a.obs:""}</p></div>
+      <div><h4>${esc(a.nome)}<span class="badge ${a.status}">${statusLabel[a.status]}</span></h4>
+      <p>${esc(a.servico)} · ${money(a.preco)} · com ${esc(a.barbeiro)}</p><p>WhatsApp ${esc(a.telefone)}${a.obs?" · "+esc(a.obs):""}</p></div>
       <div class="appt-actions"></div>`;
     const actions=el.querySelector(".appt-actions");
     const addBtn=(label,status,danger)=>{
