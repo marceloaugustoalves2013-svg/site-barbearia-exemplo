@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<!-- build: barbearia-agendamento-mobile-v3 -->
 <title>Navalha Alta Barbearia — Agende seu horário</title>
 <meta name="description" content="Corte, barba e barboterapia com agendamento online. Escolha o serviço, o barbeiro e o horário e confirme pelo WhatsApp.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d1512'/%3E%3Cpath d='M18 46 L42 14 L48 20 L28 48 Z' fill='%23c9973f'/%3E%3Ccircle cx='20' cy='48' r='5' fill='%23f2ead9'/%3E%3C/svg%3E">
@@ -110,7 +114,16 @@ input:focus,textarea:focus{outline:2px solid var(--brass);border-color:transpare
 .success-box{background:#e7f6ec;border:2px solid #1d7a3d;border-radius:14px;padding:18px;margin-top:16px;color:#12351f}
 .success-box h4{font-size:19px;margin-bottom:8px}.success-box p{font-size:15px;margin:4px 0}
 .success-box .btn{margin-top:12px}.success-box a.admin-link{display:block;text-align:center;margin-top:12px;font-weight:700;color:#145c2e}
-#confirmBtn:disabled{opacity:.75;cursor:default}
+#confirmBtn{min-height:58px;width:100%;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.15);position:relative;z-index:5;scroll-margin-top:96px;scroll-margin-bottom:110px}
+#confirmBtn:active{transform:scale(.98)}
+#confirmBtn.is-processing{background:#f2c14e;color:#171207;opacity:1}
+#confirmBtn:disabled{opacity:.85;cursor:default}
+.success-box{scroll-margin-top:96px;scroll-margin-bottom:110px}
+.success-box:focus{outline:3px solid #1d7a3d;outline-offset:3px}
+.success-box .btn{min-height:56px;width:100%;touch-action:manipulation}
+.summary .error:not(:empty){background:#fde8e2;border:1px solid #d98a76;border-radius:10px;padding:11px 12px;margin-top:12px}
+body.booking-in-view .mobile-bar{transform:translateY(110%);pointer-events:none}
+.mobile-bar{transition:transform .25s ease}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 .split img{border-radius:20px;width:100%;aspect-ratio:4/3;object-fit:cover}
 .split h2{font-family:Anton;font-weight:400;font-size:clamp(36px,5vw,56px);line-height:1;text-transform:uppercase}
@@ -194,6 +207,8 @@ section{padding:62px 18px}
 .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(10,17,14,.97);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px}
 .mobile-bar .btn{flex:1;padding:14px 8px}
 footer{padding-bottom:130px}
+.summary{margin-bottom:96px}
+#agendar{padding-bottom:110px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 </style>
@@ -272,7 +287,7 @@ footer{padding-bottom:130px}
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>Agende em <em>menos de um minuto</em></h2>
-      <p>Monte o agendamento e confirme aqui: o horário fica registrado na hora e o WhatsApp abre com a mensagem pronta para a barbearia validar.</p>
+      <p>Monte o agendamento e confirme aqui: o horário fica registrado na hora e aparece um botão para enviar a confirmação no WhatsApp.</p>
     </div>
     <div class="booking">
       <div class="book-form">
@@ -298,15 +313,15 @@ footer{padding-bottom:130px}
         <div class="sum-row"><span>Tempo de cadeira</span><b id="sumDuration">—</b></div>
         <div class="sum-total"><span>Total no local</span><b id="sumPrice">R$ 0</b></div>
         <button class="btn btn-wa" id="confirmBtn" type="button">Confirmar agendamento</button>
-        <div class="error" id="confirmError" aria-live="polite"></div>
-        <div class="success-box" id="successBox" hidden aria-live="polite">
+        <div class="error" id="confirmError" role="alert" aria-live="assertive"></div>
+        <div class="success-box" id="successBox" hidden tabindex="-1" aria-live="polite">
           <h4>✓ Agendamento registrado!</h4>
           <p id="successDetails"></p>
           <p>Seu horário ficou reservado neste aparelho e já aparece na área do dono como <b>pendente</b>. Envie a mensagem no WhatsApp para a barbearia confirmar sua cadeira.</p>
           <a class="btn btn-wa" id="successWhats" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
           <a class="admin-link" href="#admin" id="successAdmin">Ver na área do dono (demonstração)</a>
         </div>
-        <small>Ao confirmar, o horário é registrado e o WhatsApp abre com a mensagem pronta. Sem pagamento antecipado.</small>
+        <small>Ao confirmar, o horário é registrado nesta tela. Depois toque em “Enviar confirmação no WhatsApp”. Sem pagamento antecipado.</small>
       </aside>
     </div>
   </div>
@@ -409,7 +424,7 @@ footer{padding-bottom:130px}
       <div><h4>Contato</h4><ul><li><a href="https://wa.me/5587996371946" target="_blank" rel="noopener">WhatsApp (87) 99637-1946</a></li><li>Centro · Cabrobó/PE</li></ul></div>
       <div><h4>Atalhos</h4><ul><li><a href="#servicos">Serviços</a></li><li><a href="#barbeiros">Barbeiros</a></li><li><a href="#agendar">Agendar</a></li></ul></div>
     </div>
-    <p class="example-note">Site de exemplo para demonstração. Nome, preços, horários e barbeiros são ilustrativos e podem ser trocados pelos dados reais da sua barbearia.</p>
+    <p class="example-note">Site de exemplo para demonstração. Nome, preços, horários e barbeiros são ilustrativos e podem ser trocados pelos dados reais da sua barbearia. Versão do agendamento: mobile v3.</p>
   </div>
 </footer>
 
@@ -505,18 +520,25 @@ document.querySelectorAll("[data-service]").forEach(b=>b.onclick=()=>{selectServ
 
 function resetConfirm(){
   const btn=$("#confirmBtn"); if(!btn) return;
-  btn.disabled=false; btn.textContent="Confirmar agendamento";
+  btn.disabled=false; btn.dataset.processing=""; btn.classList.remove("is-processing");
+  btn.removeAttribute("aria-busy"); btn.textContent="Confirmar agendamento";
   const box=$("#successBox"); if(box) box.hidden=true;
   const ce=$("#confirmError"); if(ce) ce.textContent="";
 }
 ["nome","telefone","obs"].forEach(id=>$("#"+id).addEventListener("input",resetConfirm));
 function showConfirmError(msg,focusEl,scrollEl){
+  const btn=$("#confirmBtn");
+  btn.disabled=false; btn.dataset.processing=""; btn.classList.remove("is-processing");
+  btn.removeAttribute("aria-busy"); btn.textContent="Confirmar agendamento";
   $("#error").textContent=msg;
-  $("#confirmError").textContent=msg;
-  if(scrollEl) scrollEl.scrollIntoView({behavior:"smooth",block:"center"});
-  if(focusEl) setTimeout(()=>focusEl.focus(),350);
+  const ce=$("#confirmError"); ce.textContent=msg;
+  // Erro fica colado no botão e a tela rola até ele: no celular nada de
+  // mensagem perdida longe do dedo.
+  ce.scrollIntoView({behavior:"instant",block:"center"});
+  if(focusEl) setTimeout(()=>{try{focusEl.focus({preventScroll:true});}catch(e){}},450);
+  else if(scrollEl) setTimeout(()=>scrollEl.scrollIntoView({behavior:"instant",block:"center"}),900);
 }
-$("#confirmBtn").onclick=()=>{
+function doConfirm(){
   const nome=$("#nome").value.trim();
   let telDigits=$("#telefone").value.replace(/\D/g,"");
   if(telDigits.length>=12&&telDigits.startsWith("55")) telDigits=telDigits.slice(2);
@@ -552,13 +574,32 @@ $("#confirmBtn").onclick=()=>{
   const waUrl=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(linhas.join("\n"))}`;
   $("#successDetails").textContent=`${state.service.nome} com ${assignedBarber} · ${fmtDay(state.day)} às ${state.time} · código ${codigo}`;
   $("#successWhats").href=waUrl;
-  $("#successBox").hidden=false;
-  const btn=$("#confirmBtn"); btn.disabled=true; btn.textContent="✓ Agendamento registrado";
+  const box=$("#successBox"); box.hidden=false;
+  const btn=$("#confirmBtn");
+  btn.disabled=true; btn.dataset.processing=""; btn.classList.remove("is-processing");
+  btn.removeAttribute("aria-busy"); btn.textContent="✓ Agendamento registrado";
   renderTimes(); renderSummary();
-  $("#successBox").scrollIntoView({behavior:"smooth",block:"center"});
-  const opened=window.open(waUrl,"_blank");
-  if(!opened) $("#confirmError").textContent="Agendamento registrado. Toque em “Enviar confirmação no WhatsApp” para concluir.";
-};
+  // Sem abertura automática: navegador interno de celular bloqueia popup
+  // e a pessoa acha que nada aconteceu. Fecha o teclado, rola até a caixa
+  // de sucesso e foca nela; o envio no WhatsApp é o botão visível da caixa.
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  requestAnimationFrame(()=>{
+    box.scrollIntoView({behavior:"instant",block:"center"});
+    setTimeout(()=>{
+      box.scrollIntoView({behavior:"instant",block:"center"});
+      try{box.focus({preventScroll:true});}catch(e){}
+    },120);
+  });
+}
+$("#confirmBtn").addEventListener("click",()=>{
+  const btn=$("#confirmBtn");
+  if(btn.disabled||btn.dataset.processing==="1")return;
+  // Feedback imediato ao toque, antes de qualquer validação.
+  btn.dataset.processing="1"; btn.classList.add("is-processing");
+  btn.setAttribute("aria-busy","true"); btn.textContent="Registrando agendamento…";
+  $("#confirmError").textContent="";
+  setTimeout(doConfirm,60);
+});
 $("#successAdmin").addEventListener("click",()=>setTimeout(()=>toggleAdmin(true),50));
 
 
@@ -593,7 +634,7 @@ function seedAppts(){
   ];
 }
 let appts=loadJSON("navalha_appts",null);
-if(!appts){appts=seedAppts();localStorage.setItem("navalha_appts",JSON.stringify(appts));}
+if(!appts){appts=seedAppts();try{localStorage.setItem("navalha_appts",JSON.stringify(appts));}catch(e){}}
 let blocks=loadJSON("navalha_blocks",[]);
 const persist=()=>{try{localStorage.setItem("navalha_appts",JSON.stringify(appts));localStorage.setItem("navalha_blocks",JSON.stringify(blocks));}catch(e){}};
 const REAL_BARBERS=["Rafa","Diego","Caio"];
@@ -610,8 +651,7 @@ function saveAppointment(dados,assignedBarber){
   const appt={id:"a"+Date.now(),date:dateKey(state.day),time:state.time,nome:dados.nome,telefone:dados.telefone,servico:state.service.nome,barbeiro:assignedBarber||state.barber,preco:state.service.preco,status:"pendente",obs:dados.obs||""};
   appts.push(appt);
   persist();
-  $("#filterDay").value="all"; $("#filterBarber").value="all"; $("#filterStatus").value="all";
-  renderAdmin();
+  try{$("#filterDay").value="all"; $("#filterBarber").value="all"; $("#filterStatus").value="all"; renderAdmin();}catch(e){}
   return appt;
 }
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -669,22 +709,29 @@ $("#blockBtn").onclick=()=>{
   persist(); renderAdmin(); renderTimes();
 };
 let adminOpen=false;
+function adminSession(){try{return sessionStorage.getItem("navalha_admin")==="1";}catch(e){return window.__navalhaAdmin===true;}}
 function toggleAdmin(force){
   adminOpen=typeof force==="boolean"?force:!adminOpen;
-  $("#pinBox").hidden=!adminOpen||sessionStorage.getItem("navalha_admin")==="1";
-  $("#adminPanel").hidden=!(adminOpen&&sessionStorage.getItem("navalha_admin")==="1");
+  $("#pinBox").hidden=!adminOpen||adminSession();
+  $("#adminPanel").hidden=!(adminOpen&&adminSession());
   $("#adminToggle").textContent=adminOpen?"Fechar painel":"Entrar no painel";
-  if(adminOpen&&sessionStorage.getItem("navalha_admin")==="1")renderAdmin();
+  if(adminOpen&&adminSession())renderAdmin();
 }
 $("#adminToggle").onclick=()=>toggleAdmin();
 $("#adminLink").addEventListener("click",()=>setTimeout(()=>toggleAdmin(true),50));
 $("#pinBtn").onclick=()=>{
-  if($("#pinInput").value.trim()==="1234"){sessionStorage.setItem("navalha_admin","1");$("#pinError").textContent="";toggleAdmin(true);}
+  if($("#pinInput").value.trim()==="1234"){try{sessionStorage.setItem("navalha_admin","1");}catch(e){} window.__navalhaAdmin=true;$("#pinError").textContent="";toggleAdmin(true);}
   else{$("#pinError").textContent="PIN incorreto. Na demonstração, use 1234.";}
 };
 $("#pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#pinBtn").click();});
 renderAdmin();
 
+(function(){
+  const sec=$("#agendar");
+  if(sec&&"IntersectionObserver" in window){
+    new IntersectionObserver(es=>es.forEach(e=>document.body.classList.toggle("booking-in-view",e.isIntersecting)),{rootMargin:"-15% 0px -15% 0px"}).observe(sec);
+  }
+})();
 selectService("Degradê / Fade");
 renderBarbers(); renderDays(); renderTimes(); renderSummary();
 </script>
