@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <!-- build: barbearia-agendamento-mobile-v3 -->
 <title>Navalha Alta Barbearia — Agende seu horário</title>
-<meta name="description" content="Corte, barba e barboterapia com agendamento online. Escolha o serviço, o barbeiro e o horário e confirme pelo WhatsApp.">
+<meta name="description" content="Corte, barba e barboterapia com agendamento online. Escolha o serviço, o barbeiro e o horário e confirme direto no site.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d1512'/%3E%3Cpath d='M18 46 L42 14 L48 20 L28 48 Z' fill='%23c9973f'/%3E%3Ccircle cx='20' cy='48' r='5' fill='%23f2ead9'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -231,7 +231,7 @@ footer{padding-bottom:130px}
   <div class="hero-content">
     <div class="hero-panel">
       <h1>Seu corte.<br>Sua hora.<br><em>Sem fila.</em></h1>
-      <p>Escolha o serviço, o barbeiro e o horário. A confirmação chega pronta no WhatsApp, sem esperar resposta no direct e sem perder a cadeira.</p>
+      <p>Escolha o serviço, o barbeiro e o horário. O agendamento fecha aqui no site e cai organizado na área do dono, sem conversa perdida e sem perder a cadeira.</p>
       <div class="status" id="status"><i></i><span>Conferindo horário…</span></div>
       <div class="hero-ctas">
         <a class="btn" href="#agendar">Agendar agora</a>
@@ -287,7 +287,7 @@ footer{padding-bottom:130px}
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>Agende em <em>menos de um minuto</em></h2>
-      <p>Monte o agendamento e confirme aqui: o horário fica registrado na hora e aparece um botão para enviar a confirmação no WhatsApp.</p>
+      <p>Monte o agendamento e confirme aqui: o horário fica registrado na hora e a barbearia acompanha tudo na área do dono.</p>
     </div>
     <div class="booking">
       <div class="book-form">
@@ -298,7 +298,7 @@ footer{padding-bottom:130px}
         <div class="step"><h3><i>5</i> Seus dados</h3>
           <div class="fields">
             <div><label for="nome">Seu nome</label><input id="nome" type="text" placeholder="Como te chamamos?" autocomplete="name"></div>
-            <div><label for="telefone">Seu WhatsApp</label><input id="telefone" type="tel" placeholder="(87) 99999-9999" autocomplete="tel"></div>
+            <div><label for="telefone">Seu telefone</label><input id="telefone" type="tel" placeholder="(87) 99999-9999" autocomplete="tel"></div>
           </div>
           <div style="margin-top:14px"><label for="obs">Observação (opcional)</label><textarea id="obs" rows="2" placeholder="Ex.: quero manter o comprimento em cima"></textarea></div>
           <div class="error" id="error"></div>
@@ -317,11 +317,10 @@ footer{padding-bottom:130px}
         <div class="success-box" id="successBox" hidden tabindex="-1" aria-live="polite">
           <h4>✓ Agendamento registrado!</h4>
           <p id="successDetails"></p>
-          <p>Seu horário ficou reservado neste aparelho e já aparece na área do dono como <b>pendente</b>. Envie a mensagem no WhatsApp para a barbearia confirmar sua cadeira.</p>
-          <a class="btn btn-wa" id="successWhats" href="#" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+          <p>Seu horário está reservado e a barbearia já vê o agendamento na área do dono como <b>pendente</b>, para confirmar por lá. Guarde o código acima.</p>
           <a class="admin-link" href="#admin" id="successAdmin">Ver na área do dono (demonstração)</a>
         </div>
-        <small>Ao confirmar, o horário é registrado nesta tela. Depois toque em “Enviar confirmação no WhatsApp”. Sem pagamento antecipado.</small>
+        <small>Ao confirmar, o agendamento fica registrado e entra na área do dono. Sem pagamento antecipado e sem precisar mandar mensagem.</small>
       </aside>
     </div>
   </div>
@@ -336,7 +335,7 @@ footer{padding-bottom:130px}
       <ul class="checks">
         <li>Lâmina descartável nova em cada cliente</li>
         <li>Toalha quente e finalização em todo serviço de barba</li>
-        <li>Remarque pelo WhatsApp sem burocracia</li>
+        <li>Remarque sem burocracia</li>
         <li>Produtos de manutenção à venda na casa</li>
       </ul>
       <a class="btn" href="#agendar">Reservar minha cadeira</a>
@@ -362,11 +361,11 @@ footer{padding-bottom:130px}
   <div class="wrap">
     <div class="sec-head reveal"><h2>Dúvidas <em>frequentes</em></h2></div>
     <div class="faq">
-      <details><summary>Preciso pagar para agendar?</summary><p>Não. Você agenda aqui, confirma pelo WhatsApp e paga no local, no Pix ou no cartão.</p></details>
-      <details><summary>E se eu atrasar ou precisar remarcar?</summary><p>Chama no WhatsApp que a gente remarca sem custo. Só pedimos aviso com pelo menos 1 hora de antecedência para liberar a cadeira.</p></details>
+      <details><summary>Preciso pagar para agendar?</summary><p>Não. Você agenda e confirma aqui no site e paga no local, no Pix ou no cartão.</p></details>
+      <details><summary>E se eu atrasar ou precisar remarcar?</summary><p>Fala com a barbearia que a gente remarca sem custo. Só pedimos aviso com pelo menos 1 hora de antecedência para liberar a cadeira.</p></details>
       <details><summary>Atende sem agendamento?</summary><p>Atende por ordem de chegada quando há cadeira livre, mas quem agenda tem prioridade e não espera.</p></details>
       <details><summary>Quais os horários da casa?</summary><p>Segunda a sábado, das 9h às 20h. Domingo fechado para descanso da equipe.</p></details>
-      <details><summary>Onde fica a barbearia?</summary><p>No Centro de Cabrobó/PE. O endereço exato e o ponto de referência vão na confirmação do WhatsApp.</p></details>
+      <details><summary>Onde fica a barbearia?</summary><p>No Centro de Cabrobó/PE. O endereço exato e o ponto de referência ficam na página da barbearia.</p></details>
     </div>
   </div>
 </section>
@@ -424,7 +423,7 @@ footer{padding-bottom:130px}
       <div><h4>Contato</h4><ul><li><a href="https://wa.me/5587996371946" target="_blank" rel="noopener">WhatsApp (87) 99637-1946</a></li><li>Centro · Cabrobó/PE</li></ul></div>
       <div><h4>Atalhos</h4><ul><li><a href="#servicos">Serviços</a></li><li><a href="#barbeiros">Barbeiros</a></li><li><a href="#agendar">Agendar</a></li></ul></div>
     </div>
-    <p class="example-note">Site de exemplo para demonstração. Nome, preços, horários e barbeiros são ilustrativos e podem ser trocados pelos dados reais da sua barbearia. Versão do agendamento: mobile v3.</p>
+    <p class="example-note">Site de exemplo para demonstração. Nome, preços, horários e barbeiros são ilustrativos e podem ser trocados pelos dados reais da sua barbearia. Versão do agendamento: sem WhatsApp v4.</p>
   </div>
 </footer>
 
@@ -547,7 +546,7 @@ function doConfirm(){
   if(!state.day){showConfirmError("Escolha o dia para continuar.",null,$("#dayGrid"));return;}
   if(!state.time){showConfirmError("Escolha o horário para continuar.",null,$("#timePills"));return;}
   if(nome.length<2){showConfirmError("Informe seu nome para a barbearia te identificar.",$("#nome"),$("#nome"));return;}
-  if(telDigits.length<10||telDigits.length>11){showConfirmError("Informe um WhatsApp válido com DDD (10 ou 11 dígitos).",$("#telefone"),$("#telefone"));return;}
+  if(telDigits.length<10||telDigits.length>11){showConfirmError("Informe um telefone válido com DDD (10 ou 11 dígitos).",$("#telefone"),$("#telefone"));return;}
   const livres=availableBarbers(state.day,state.time);
   const assignedBarber=state.barber==="Primeiro horário livre"?livres[0]:state.barber;
   if(!assignedBarber||(state.barber!=="Primeiro horário livre"&&!livres.includes(state.barber))){
@@ -558,22 +557,7 @@ function doConfirm(){
   $("#error").textContent=""; $("#confirmError").textContent="";
   const appt=saveAppointment({nome,telefone:tel,obs},assignedBarber);
   const codigo=String(appt.id).slice(-6).toUpperCase();
-  const linhas=[
-    `Olá, ${CONFIG.nome}! Acabei de agendar pelo site.`,
-    ``,
-    `Serviço: ${state.service.nome} (${money(state.service.preco)})`,
-    `Barbeiro: ${assignedBarber}`,
-    `Dia: ${fmtDay(state.day)}`,
-    `Horário: ${state.time}`,
-    `Nome: ${nome}`,
-    `Meu WhatsApp: ${tel}`,
-    `Código do agendamento: ${codigo}`
-  ];
-  if(obs) linhas.push(`Observação: ${obs}`);
-  linhas.push(``, `Pode confirmar minha cadeira?`);
-  const waUrl=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(linhas.join("\n"))}`;
   $("#successDetails").textContent=`${state.service.nome} com ${assignedBarber} · ${fmtDay(state.day)} às ${state.time} · código ${codigo}`;
-  $("#successWhats").href=waUrl;
   const box=$("#successBox"); box.hidden=false;
   const btn=$("#confirmBtn");
   btn.disabled=true; btn.dataset.processing=""; btn.classList.remove("is-processing");
@@ -581,7 +565,7 @@ function doConfirm(){
   renderTimes(); renderSummary();
   // Sem abertura automática: navegador interno de celular bloqueia popup
   // e a pessoa acha que nada aconteceu. Fecha o teclado, rola até a caixa
-  // de sucesso e foca nela; o envio no WhatsApp é o botão visível da caixa.
+  // de sucesso e foca nela. O agendamento fecha no site, sem WhatsApp.
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   requestAnimationFrame(()=>{
     box.scrollIntoView({behavior:"instant",block:"center"});
@@ -676,7 +660,7 @@ function renderAdmin(){
     const el=document.createElement("article"); el.className="appt";
     el.innerHTML=`<div class="appt-time"><b>${a.time}</b><span>${d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"})}</span></div>
       <div><h4>${esc(a.nome)}<span class="badge ${a.status}">${statusLabel[a.status]}</span></h4>
-      <p>${esc(a.servico)} · ${money(a.preco)} · com ${esc(a.barbeiro)}</p><p>WhatsApp ${esc(a.telefone)}${a.obs?" · "+esc(a.obs):""}</p></div>
+      <p>${esc(a.servico)} · ${money(a.preco)} · com ${esc(a.barbeiro)}</p><p>Telefone ${esc(a.telefone)}${a.obs?" · "+esc(a.obs):""}</p></div>
       <div class="appt-actions"></div>`;
     const actions=el.querySelector(".appt-actions");
     const addBtn=(label,status,danger)=>{
